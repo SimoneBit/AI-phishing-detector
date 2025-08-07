@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: phishing-ingress  # The name of the Ingress for identification
+  namespace: default  # Namespace where the Ingress will be created
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: "/"  # Rewrites the incoming URL so all traffic is directed to the root (/)
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"  # Enables ModSecurity, a web application firewall for HTTP traffic
+    nginx.ingress.kubernetes.io/enable-owasp-modsecurity-crs: "true"  # Activates OWASP CRS (Core Rule Set) to prevent common vulnerabilities like SQL injection and XSS
+    nginx.ingress.kubernetes.io/limit-connections: "20"  # Limits the maximum number of concurrent connections per IP to 20
+    nginx.ingress.kubernetes.io/limit-rps: "10"  # Limits the number of requests per second (RPS) to 10 for each IP
+spec:
+  ingressClassName: nginx  # Specifies that this Ingress is managed by the NGINX Ingress controller
+  rules:
+    - host: phishing.local  # The domain that will resolve to this Ingress (must be configured locally in /etc/hosts for testing)
+      http:
+        paths:
+          - path: /  # Forwards all traffic that reaches the root path
+            pathType: Prefix  # Any request that starts with this path will be handled (e.g., /api, /login)
+            backend:
+              service:
+                name: phishing  # The name of the Kubernetes service to which traffic will be forwarded
+                port:
+                  number: 8501  # The port of the service receiving traffic (defined in the "phishing" service)
+
